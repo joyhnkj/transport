@@ -348,7 +348,7 @@ h1,h2,h3,p{margin:0}
 .pseudo-wrap{display:flex;align-items:center;gap:5px;min-width:0}
 .pseudo-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .match-dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#22c55e}
-.match-dot.absent{background:#f59e0b}
+.match-dot.absent{background:#dc2626}
 .match-dot.manual{background:#6366f1}
 .cat-badge{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;font-size:11px;font-weight:780;font-variant-numeric:tabular-nums;background:#f1f5f9;color:#475569}
 .plan-table td.cday{text-align:center;padding:4px 3px;border-left:1px solid #eef2f7;width:56px;min-width:56px;max-width:56px;white-space:nowrap}
@@ -559,6 +559,41 @@ h1,h2,h3,p{margin:0}
   .pill-off,.pill-conge{font-size:11px}
 }
 
+/* ---------- heures : couleur de police seule ---------- */
+.plan-table .pill-ram,.plan-table .pill-dep{background:none;border:none;font-weight:750}
+
+/* ---------- en-tête du tableau sans lignes ---------- */
+.plan-table thead th,
+.plan-table thead tr.hdr-row th.day-head,
+.plan-table thead tr.sub-row th.day-sub,
+.plan-table thead th.c-off{border:none;background:#f5f6ff;box-shadow:none}
+.plan-table thead tr.hdr-row th{height:42px;color:#3730a3}
+.plan-table thead tr.sub-row th{top:42px;height:28px;font-weight:700;box-shadow:0 8px 10px -10px rgba(55,48,163,.35)}
+.plan-table thead tr.sub-row th.day-sub:nth-child(odd){color:var(--ram-ink)}
+.plan-table thead tr.sub-row th.day-sub:nth-child(even){color:var(--dep-ink)}
+.day-chip{display:inline-block;padding:4px 14px;border-radius:999px;background:linear-gradient(135deg,#4f46e5,#4338ca);color:#fff;letter-spacing:.04em;box-shadow:0 6px 12px -8px rgba(79,70,229,.8)}
+
+@media screen{.plan-table thead tr th{background:#f5f6ff!important;border:none!important}}
+
+/* ---------- colonne correspondance ---------- */
+.c-match{width:30px;min-width:30px;max-width:30px;left:0}
+.plan-table th.c-match,.plan-table td.c-match{text-align:center}
+.plan-table td.c-match .match-dot{display:inline-block;width:9px;height:9px}
+.plan-table .c-cat{left:30px}
+.plan-table .c-mat{left:76px}
+.c-off{width:58px;min-width:58px;max-width:58px}
+.off-conge{color:var(--conge-ink);font-weight:750;font-size:.9em}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn[hidden]{display:none}
+@media screen and (max-width:560px){
+  .plan-table td.c-match,.plan-table thead tr.hdr-row th.c-match{position:sticky;left:0}
+  .plan-table td.c-pseudo,.plan-table thead tr.hdr-row th.c-pseudo{left:30px}
+}
+@media print{
+  .c-match{display:none}
+  .day-chip{background:none;color:#000;box-shadow:none;padding:0}
+}
+
 /* ---------- tactile & mouvement ---------- */
 :where(button,summary,select,input):focus-visible{outline:2px solid #6366f1;outline-offset:2px}
 @media (pointer:coarse){
@@ -624,7 +659,7 @@ h1,h2,h3,p{margin:0}
     </div>
 
     <div class="topbar-actions" hidden>
-      <button type="button" class="btn btn-success" id="btnCopy" title="Copier uniquement les heures de lundi à dimanche (texte brut, sans mise en forme)">
+      <button type="button" class="btn btn-success" id="btnCopy" hidden title="Copier uniquement les heures de lundi à dimanche (texte brut, sans mise en forme)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
         Copier
       </button>
@@ -1955,8 +1990,12 @@ window.EMBEDDED_DATA = {
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
   /* --------------------------- constantes colonnes ------------------------ */
+  var MATCH_COL = { key: 'match', label: '', cls: 'c-match sticky', body: function (row) {
+    return matchDot(row);
+  } };
   var INFO_COLS = {
     FR: [
+      MATCH_COL,
       { key: 'cat', label: 'CAT', cls: 'c-cat sticky s1', body: function (row) {
         var c = E.catOf(row.agent);
         return '<span class="cat-badge cat-' + c + '">' + c + '</span>';
@@ -1964,10 +2003,11 @@ window.EMBEDDED_DATA = {
       { key: 'mat', label: 'MATRICULE', cls: 'c-mat sticky s2', body: function (row) { return esc(row.agent.mat || ''); } },
       { key: 'pseudo', label: 'PSEUDO', cls: 'c-pseudo', body: function (row) {
         var p = trim(row.agent.pseudo);
-        return '<div class="pseudo-wrap"><span class="pseudo-text" title="' + esc(p) + '">' + esc(p) + '</span>' + matchDot(row) + '</div>';
+        return '<div class="pseudo-wrap"><span class="pseudo-text" title="' + esc(p) + '">' + esc(p) + '</span></div>';
       } }
     ],
     EN: [
+      MATCH_COL,
       { key: 'cat', label: 'CAT', cls: 'c-cat sticky s1', body: function (row) {
         var c = E.catOf(row.agent);
         return '<span class="cat-badge cat-' + c + '">' + c + '</span>';
@@ -1975,7 +2015,7 @@ window.EMBEDDED_DATA = {
       { key: 'mat', label: 'MLLE', cls: 'c-mat sticky s2', body: function (row) { return esc(row.agent.mat || ''); } },
       { key: 'pseudo', label: 'PRENOMS', cls: 'c-pseudo', body: function (row) {
         var p = trim(row.agent.pseudo);
-        return '<div class="pseudo-wrap"><span class="pseudo-text" title="' + esc(p) + '">' + esc(p) + '</span>' + matchDot(row) + '</div>';
+        return '<div class="pseudo-wrap"><span class="pseudo-text" title="' + esc(p) + '">' + esc(p) + '</span></div>';
       } }
     ]
   };
@@ -2161,9 +2201,10 @@ window.EMBEDDED_DATA = {
     // Compteurs des onglets principaux (0 tant qu'aucune source n'est chargée)
     var cData = $('#vtabDataCount');
     if (cData) cData.textContent = nSrc;
+    $('#btnCopy').hidden = !nSrc;
     var totalAgents = ['FR', 'EN'].reduce(function (n, sh) { var m = state.model[sh]; return n + (m ? m.total : 0); }, 0);
     var cPlan = $('#vtabPlanningCount');
-    if (cPlan) cPlan.textContent = nSrc > 0 ? totalAgents : 0;
+    if (cPlan) cPlan.textContent = totalAgents;
   }
 
   /* ---------------------------- menu latéral ------------------------------ */
@@ -2242,7 +2283,7 @@ window.EMBEDDED_DATA = {
       var m = state.model[sh];
       var un = (hasSrc && m) ? m.total - m.matched : 0;
       html += '<button type="button" class="tab ' + (state.sheet === sh ? 'active' : '') + '" aria-pressed="' + (state.sheet === sh ? 'true' : 'false') + '" data-sheet="' + sh + '">VESTCO ' + sh +
-        '<span class="tab-count">' + (hasSrc && m ? m.total : 0) + '</span>' +
+        '<span class="tab-count">' + (m ? m.total : 0) + '</span>' +
         (un > 0 ? '<span class="tab-warn" title="' + un + ' agent(s) non apparié(s)"></span>' : '') +
         '</button>';
     });
@@ -2260,11 +2301,12 @@ window.EMBEDDED_DATA = {
 
   /* --------------------------------- table -------------------------------- */
   function matchDot(row) {
-    if (!row.match) return '<span class="match-dot absent" title="Aucune source appariée — cliquez pour lier manuellement"></span>';
-    return '<span class="match-dot ' + (row.match.manual ? 'manual' : '') + '" title="' + esc(row.match.sourceLabel + ' · ' + row.match.srcName + ' (' + row.match.reason + ')') + '"></span>';
+    if (!row.match) return '<span class="match-dot absent" role="img" aria-label="Correspondance non trouvée" title="Aucune source appariée — cliquez pour lier manuellement"></span>';
+    return '<span class="match-dot ' + (row.match.manual ? 'manual' : '') + '" role="img" aria-label="Correspondance trouvée" title="' + esc(row.match.sourceLabel + ' · ' + row.match.srcName + ' (' + row.match.reason + ')') + '"></span>';
   }
 
   function cellDayHtml(row, day, which) {
+    if (!state.sources.length) return '<td class="cday"></td>';
     var v = which === 'r' ? day.r : day.d;
     var masked = which === 'r' ? day.maskedR : day.maskedD;
     if (v === 'OFF') return '<td class="cday"><span class="pill pill-off">OFF</span></td>';
@@ -2287,30 +2329,18 @@ window.EMBEDDED_DATA = {
     var sheet = state.sheet;
     var data = state.model[sheet];
     var cols = INFO_COLS[sheet];
-    var fb = $('#filtersBar');
-    if (fb) fb.hidden = !state.sources.length;
-    // Aucune source chargée : le planning reste vide tant que l'utilisateur n'importe rien
-    if (!state.sources.length) {
-      $('#tableWrap').innerHTML = '<div class="plan-empty" id="planningEmpty">' +
-        '<div class="plan-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M3 14h18"/><path d="M9 4v16"/></svg></div>' +
-        '<strong>Planning transport vide</strong>' +
-        '<p>Aucune source active. <button type="button" class="link-btn" id="btnGoImport">Importez vos fichiers de planning</button>.</p>' +
-        '</div>';
-      $('#resultsCount').textContent = '';
-      $('#printSubtitle').textContent = 'VESTCO ' + sheet + ' · en attente de sources';
-      return;
-    }
+    var hasSrc = state.sources.length > 0;
     var rows = getFilteredRows(sheet);
     var totalCols = cols.length + 14 + 1;
 
     var html = '<table class="plan-table ' + sheet.toLowerCase() + '" aria-label="Planning transport VESTCO ' + sheet + '">';
     html += '<thead><tr class="hdr-row">';
     cols.forEach(function (c) {
-      html += '<th scope="col" rowspan="2" class="' + c.cls + '">' + esc(c.label) + '</th>';
+      html += '<th scope="col" rowspan="2" class="' + c.cls + '">' + (c.key === 'match' ? '<span class="sr-only">Correspondance</span>' : esc(c.label)) + '</th>';
     });
     var wk = data.week;
     for (var d = 0; d < 7; d++) {
-      html += '<th scope="colgroup" colspan="2" class="day-head' + (d >= 5 ? ' weekend' : '') + '">' + esc(E.DAY_SHORT[d]) + (wk && wk.detected ? ' ' + esc(E.serialToDateLabel(wk.serials[d])) : '') + '</th>';
+      html += '<th scope="colgroup" colspan="2" class="day-head' + (d >= 5 ? ' weekend' : '') + '"><span class="day-chip">' + esc(E.DAY_SHORT[d]) + (wk && wk.detected ? ' ' + esc(E.serialToDateLabel(wk.serials[d])) : '') + '</span></th>';
     }
     html += '<th rowspan="2" class="c-off">OFF</th>';
     html += '</tr><tr class="sub-row">';
@@ -2326,7 +2356,7 @@ window.EMBEDDED_DATA = {
         var a = row.agent;
         var cat = E.catOf(a);
         var selected = state.drawer && state.drawer.sheet === sheet && String(state.drawer.row) === String(a.row);
-        html += '<tr class="plan-row cat' + cat + (row.match ? '' : ' unmatched') + (selected ? ' selected' : '') + '" data-sheet="' + sheet + '" data-row="' + a.row + '" tabindex="0">';
+        html += '<tr class="plan-row cat' + cat + (row.match || !hasSrc ? '' : ' unmatched') + (selected ? ' selected' : '') + '" data-sheet="' + sheet + '" data-row="' + a.row + '" tabindex="0">';
         cols.forEach(function (col) {
           html += '<td class="' + col.cls + '">' + col.body(row) + '</td>';
         });
@@ -2334,7 +2364,10 @@ window.EMBEDDED_DATA = {
           html += cellDayHtml(row, day, 'r') + cellDayHtml(row, day, 'd');
         });
         var offTip = row.offDays + ' jour' + (row.offDays > 1 ? 's' : '') + ' OFF' + (sheet === 'FR' ? ' (formule Excel : ' + (row.offDays * 2) + ' cellules "OFF")' : '');
-        html += '<td class="off-cell"><span class="off-num' + (row.offDays ? '' : ' zero') + '" title="' + esc(offTip) + '">' + row.offDays + '</span></td>';
+        var allConge = row.days.every(function (x) { return x.kind === 'conge'; });
+        if (!hasSrc) html += '<td class="off-cell"></td>';
+        else if (allConge) html += '<td class="off-cell"><span class="off-conge" title="En congé toute la semaine">Congé</span></td>';
+        else html += '<td class="off-cell"><span class="off-num' + (row.offDays ? '' : ' zero') + '" title="' + esc(offTip) + '">' + row.offDays + '</span></td>';
         html += '</tr>';
       });
     }
@@ -2343,7 +2376,7 @@ window.EMBEDDED_DATA = {
 
     var n = rows.length, tot = data.total;
     $('#resultsCount').innerHTML = '<strong>' + n + '</strong> agent' + (n > 1 ? 's' : '') + ' affiché' + (n > 1 ? 's' : '') + ' sur ' + tot + (filtersActive() ? ' · filtres actifs' : '') + (mixedWeeks() ? ' · <strong>⚠ semaines différentes entre les sources</strong>' : '');
-    $('#printSubtitle').textContent = 'VESTCO ' + sheet + (wk && wk.detected ? ' · Semaine ' + wk.label : '');
+    $('#printSubtitle').textContent = 'VESTCO ' + sheet + (wk && wk.detected ? ' · Semaine ' + wk.label : (hasSrc ? '' : ' · en attente de sources'));
   }
 
   /* ------------------------------- diagnostics ---------------------------- */
@@ -2456,7 +2489,7 @@ window.EMBEDDED_DATA = {
     return '<span class="badge c' + cat + '">CAT ' + cat + ' · ' + esc(CAT_LABELS[cat]) + '</span>' +
       (a.type ? '<span class="badge">' + esc(a.type) + '</span>' : '') +
       '<span class="badge">Mat. ' + esc(a.mat || '—') + '</span>' +
-      (row.match ? '<span class="badge ok">Apparié · ' + esc(row.match.sourceKind || row.match.sourceLabel) + '</span>' : '<span class="badge warn">Non apparié</span>') +
+      (!state.sources.length ? '' : row.match ? '<span class="badge ok">Apparié · ' + esc(row.match.sourceKind || row.match.sourceLabel) + '</span>' : '<span class="badge warn">Non apparié</span>') +
       (row.match && row.match.manual ? '<span class="badge indigo">Lien manuel</span>' : '');
   }
 
@@ -2476,6 +2509,7 @@ window.EMBEDDED_DATA = {
   }
 
   function matchSectionHtml(sheet, row, a) {
+    if (!state.sources.length) return '<div class="d-section" id="drawerMatchSection"><h4>Source &amp; appariement</h4><div class="match-reason">Aucun planning importé.</div></div>';
     var html = '<div class="d-section" id="drawerMatchSection"><h4>Source &amp; appariement</h4><div class="match-box">';
     if (row.match) {
       html += '<div class="match-line"><span class="badge indigo">' + esc(row.match.sourceLabel) + '</span><span class="strong">' + esc(row.match.srcName) + '</span></div>';
@@ -2509,7 +2543,7 @@ window.EMBEDDED_DATA = {
         if (day.maskedD) notes.push('Dépôt non inclus (CAT ' + cat + ')');
         if (notes.length) html += '<div class="wd-note">' + esc(notes.join(' · ')) + '</div>';
       } else {
-        html += '<span class="wd-shift">' + (row.match ? 'Absent du planning ce jour' : 'Non apparié — aucune donnée') + '</span>';
+        html += '<span class="wd-shift">' + (!state.sources.length ? 'Aucun planning importé' : row.match ? 'Absent du planning ce jour' : 'Non apparié — aucune donnée') + '</span>';
       }
       html += '</div></div>';
     });
@@ -2542,8 +2576,8 @@ window.EMBEDDED_DATA = {
       '<dl class="info-grid info-grid-edit">' +
       infoSelectField(sheet, a.row, 'cat', 'Catégorie', cat, CAT_OPTIONS) +
       infoField(sheet, a.row, 'mat', 'Matricule', a.mat) +
-      infoField(sheet, a.row, 'pseudo', (sheet === 'EN' ? 'Prénoms' : 'Pseudo'), a.pseudo) +
       infoField(sheet, a.row, 'nom', 'Nom', a.nom) +
+      infoField(sheet, a.row, 'pseudo', (sheet === 'EN' ? 'Prénoms' : 'Pseudo'), a.pseudo) +
       infoField(sheet, a.row, phoneKey, 'Téléphone', phoneVal) +
       infoField(sheet, a.row, 'adresse', 'Adresse', a.adresse) +
       infoField(sheet, a.row, 'quartier', 'Quartier', a.quartier) +
@@ -2929,7 +2963,6 @@ window.EMBEDDED_DATA = {
 
     // Tableau : ouverture fiche agent / état vide
     $('#tableWrap').addEventListener('click', function (e) {
-      if (e.target.closest('#btnGoImport')) { setView('data'); $('#btnBrowse').focus(); return; }
       if (e.target.closest('#emptyReset')) { resetFilters(); return; }
       var tr = e.target.closest('tr.plan-row');
       if (tr) openDrawer(tr.getAttribute('data-sheet'), tr.getAttribute('data-row'));
