@@ -268,7 +268,6 @@ h1,h2,h3,p{margin:0}
 .tab .tab-count{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#f1f5f9;color:var(--muted)}
 .tab.active .tab-count{background:var(--primary-soft);color:var(--primary-2)}
 .tab .tab-warn{width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 3px rgba(217,119,6,.14)}
-.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);padding-bottom:9px}
 .leg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px}
 .leg .l-ram{background:var(--ram-bg);border:1px solid var(--ram-line)}
@@ -516,7 +515,6 @@ h1,h2,h3,p{margin:0}
   .card-head{padding:14px 14px 0}
   .dropzone{margin:12px 14px 0}
   .sources-list{padding:12px 14px 0}
-  .legend{padding-bottom:8px}
 }
 @media (max-width:560px){
   .table-scroll{min-height:240px}
@@ -571,7 +569,7 @@ h1,h2,h3,p{margin:0}
 .plan-table thead tr.sub-row th{top:42px;height:28px;font-weight:700;box-shadow:0 8px 10px -10px rgba(55,48,163,.35)}
 .plan-table thead tr.sub-row th.day-sub:nth-child(odd){color:var(--ram-ink)}
 .plan-table thead tr.sub-row th.day-sub:nth-child(even){color:var(--dep-ink)}
-.day-chip{display:inline-block;padding:4px 14px;border-radius:999px;background:linear-gradient(135deg,#4f46e5,#4338ca);color:#fff;letter-spacing:.04em;box-shadow:0 6px 12px -8px rgba(79,70,229,.8)}
+.day-chip{display:inline-block;padding:4px 14px;border-radius:999px;background:#e2e5f1;color:#3d4566;letter-spacing:.04em}
 
 @media screen{.plan-table thead tr th{background:#f5f6ff!important;border:none!important}}
 
@@ -594,6 +592,10 @@ h1,h2,h3,p{margin:0}
   .day-chip{background:none;color:#000;box-shadow:none;padding:0}
 }
 
+/* ---------- colonne pseudo centrée ---------- */
+.plan-table th.c-pseudo,.plan-table thead tr.hdr-row th.c-pseudo,.plan-table td.c-pseudo{text-align:center}
+.plan-table td.c-pseudo .pseudo-wrap{justify-content:center}
+
 /* ---------- tactile & mouvement ---------- */
 :where(button,summary,select,input):focus-visible{outline:2px solid #6366f1;outline-offset:2px}
 @media (pointer:coarse){
@@ -610,7 +612,7 @@ h1,h2,h3,p{margin:0}
 @media print{
   @page{size:A3 landscape;margin:8mm}
   body{background:#fff!important;font-size:9px}
-  .topbar,.sidebar,.hero,.import-card,.filters,.diag-card,.app-foot,.drawer,.drawer-overlay,.toast-stack,.legend,.no-print{display:none!important}
+  .topbar,.sidebar,.hero,.import-card,.filters,.diag-card,.app-foot,.drawer,.drawer-overlay,.toast-stack,.no-print{display:none!important}
   .app-body{display:block}
   .container{max-width:none;padding:0;gap:0;flex:none;display:block}
   .view-panel,.view-panel[hidden]{display:block!important;flex:none!important;min-height:0!important}
@@ -745,13 +747,6 @@ h1,h2,h3,p{margin:0}
     <section class="card table-card" id="tableCard" aria-label="Planning transport">
       <div class="table-head">
         <div class="tabs" id="sheetTabs" role="group" aria-label="Feuilles de destination"></div>
-        <div class="legend" aria-label="Légende">
-          <span class="leg"><i class="l-ram"></i>Ramassage</span>
-          <span class="leg"><i class="l-dep"></i>Dépôt</span>
-          <span class="leg"><i class="l-off"></i>OFF</span>
-          <span class="leg"><i class="l-conge"></i>Congé</span>
-          <span class="leg"><i style="background:#fff;border:1px solid #e2e8f0"></i>Hors catégorie / absent</span>
-        </div>
       </div>
       <div class="print-only print-head" id="printHead">
         <div><strong>VESTCO — Planning transport par catégorie</strong> <span class="ph-sub" id="printWeekRange">Semaine · dates non détectées</span></div>
@@ -760,7 +755,7 @@ h1,h2,h3,p{margin:0}
       <div class="filters" id="filtersBar">
         <div class="search-wrap">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" id="searchInput" placeholder="Rechercher pseudo, nom, matricule, quartier…" autocomplete="off" aria-label="Rechercher un agent">
+          <input type="search" id="searchInput" placeholder="Rechercher pseudo, matricule, quartier…" autocomplete="off" aria-label="Rechercher un agent">
           <button type="button" class="search-clear" id="clearSearch" title="Effacer la recherche" aria-label="Effacer la recherche">×</button>
         </div>
         <select id="filterCat" aria-label="Filtrer par catégorie">
@@ -2000,7 +1995,7 @@ window.EMBEDDED_DATA = {
         var c = E.catOf(row.agent);
         return '<span class="cat-badge cat-' + c + '">' + c + '</span>';
       } },
-      { key: 'mat', label: 'MATRICULE', cls: 'c-mat sticky s2', body: function (row) { return esc(row.agent.mat || ''); } },
+      { key: 'mat', label: 'MAT', cls: 'c-mat sticky s2', body: function (row) { return esc(row.agent.mat || ''); } },
       { key: 'pseudo', label: 'PSEUDO', cls: 'c-pseudo', body: function (row) {
         var p = trim(row.agent.pseudo);
         return '<div class="pseudo-wrap"><span class="pseudo-text" title="' + esc(p) + '">' + esc(p) + '</span></div>';
@@ -2012,8 +2007,8 @@ window.EMBEDDED_DATA = {
         var c = E.catOf(row.agent);
         return '<span class="cat-badge cat-' + c + '">' + c + '</span>';
       } },
-      { key: 'mat', label: 'MLLE', cls: 'c-mat sticky s2', body: function (row) { return esc(row.agent.mat || ''); } },
-      { key: 'pseudo', label: 'PRENOMS', cls: 'c-pseudo', body: function (row) {
+      { key: 'mat', label: 'MAT', cls: 'c-mat sticky s2', body: function (row) { return esc(row.agent.mat || ''); } },
+      { key: 'pseudo', label: 'PSEUDO', cls: 'c-pseudo', body: function (row) {
         var p = trim(row.agent.pseudo);
         return '<div class="pseudo-wrap"><span class="pseudo-text" title="' + esc(p) + '">' + esc(p) + '</span></div>';
       } }
@@ -2194,7 +2189,7 @@ window.EMBEDDED_DATA = {
     var chips = '';
     chips += '<span class="chip"><span class="dot"></span>' + nSrc + ' source' + (nSrc > 1 ? 's' : '') + ' active' + (nSrc > 1 ? 's' : '') + '</span>';
     chips += '<span class="chip"><span class="dot"></span>' + totalRec.toLocaleString('fr-FR') + ' enregistrements</span>';
-    if (nSrc > 0 && totalU > 0) chips += '<span class="chip warn"><span class="dot"></span>' + totalU + ' agent' + (totalU > 1 ? 's' : '') + ' à vérifier</span>';
+    if (nSrc > 0 && totalU > 0) chips += '<span class="chip warn"><span class="dot"></span>' + totalU + ' pseudo' + (totalU > 1 ? 's' : '') + ' à vérifier</span>';
     else if (nSrc > 0) chips += '<span class="chip"><span class="dot"></span>Appariement complet</span>';
     if (mixedWeeks()) chips += '<span class="chip warn"><span class="dot"></span>Semaines différentes entre les sources</span>';
     $('#heroChips').innerHTML = chips;
@@ -2469,7 +2464,7 @@ window.EMBEDDED_DATA = {
     if (!hasSrc) {
       pills += '<span class="diag-pill">0 source</span>';
     } else {
-      pills += '<span class="diag-pill ' + (totalUnmatched ? 'warn' : 'ok') + '">' + (totalUnmatched ? totalUnmatched + ' agent' + (totalUnmatched > 1 ? 's' : '') + ' à vérifier' : 'Appariement complet') + '</span>';
+      pills += '<span class="diag-pill ' + (totalUnmatched ? 'warn' : 'ok') + '">' + (totalUnmatched ? totalUnmatched + ' pseudo' + (totalUnmatched > 1 ? 's' : '') + ' à vérifier' : 'Appariement complet') + '</span>';
       pills += '<span class="diag-pill">' + state.sources.length + ' source' + (state.sources.length > 1 ? 's' : '') + '</span>';
       if (totalUnused) pills += '<span class="diag-pill">' + totalUnused + ' agent' + (totalUnused > 1 ? 's' : '') + ' source non utilisé' + (totalUnused > 1 ? 's' : '') + '</span>';
     }
